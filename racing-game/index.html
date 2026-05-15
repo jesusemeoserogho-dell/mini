@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miraculous Racing 🐞</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #gameContainer {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+        }
+
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .ui-item {
+            background: rgba(0,0,0,0.5);
+            padding: 8px 15px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            padding: 30px;
+            border-radius: 10px;
+            color: #fff;
+            text-align: center;
+            z-index: 100;
+            min-width: 350px;
+            display: none;
+        }
+
+        .menu.active {
+            display: block;
+        }
+
+        .menu h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff1493;
+        }
+
+        .menu h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #00bfff;
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .character-btn {
+            padding: 15px;
+            background: #333;
+            border: 2px solid #555;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .character-btn:hover {
+            background: #00bfff;
+            border-color: #00bfff;
+            transform: scale(1.05);
+        }
+
+        .character-btn.selected {
+            background: #ff1493;
+            border-color: #ff1493;
+        }
+
+        .character-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .difficulty {
+            margin: 20px 0;
+        }
+
+        .difficulty-btn {
+            padding: 10px 15px;
+            margin: 5px;
+            background: #333;
+            border: 2px solid #555;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn:hover,
+        .difficulty-btn.active {
+            background: #00bfff;
+            border-color: #00bfff;
+        }
+
+        .start-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.5);
+        }
+
+        .menu-btn {
+            padding: 10px 20px;
+            margin: 10px 5px;
+            background: #00bfff;
+            border: none;
+            color: #000;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: #ff1493;
+            color: #fff;
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui">
+            <div class="ui-item">Speed: <span id="speed">0</span> km/h</div>
+            <div class="ui-item">Lap: <span id="lap">1</span>/3</div>
+            <div class="ui-item">Time: <span id="time">0:00</span></div>
+        </div>
+        <div id="instructions">Arrow Keys/WASD: Move | Space: Brake | P: Pause</div>
+    </div>
+
+    <div id="mainMenu" class="menu active">
+        <h1>🐞 Miraculous Racing 🐞</h1>
+        <h2>Character Selection</h2>
+        <div class="character-grid">
+            <button class="character-btn" data-character="ladybug">
+                <div class="character-icon">🐞</div>
+                <p>Ladybug</p>
+            </button>
+            <button class="character-btn" data-character="catnoir">
+                <div class="character-icon">🐱</div>
+                <p>Cat Noir</p>
+            </button>
+            <button class="character-btn" data-character="rena">
+                <div class="character-icon">🦊</div>
+                <p>Rena Rouge</p>
+            </button>
+            <button class="character-btn" data-character="bee">
+                <div class="character-icon">🐝</div>
+                <p>Honey Bee</p>
+            </button>
+        </div>
+        <div class="difficulty">
+            <h3>Difficulty</h3>
+            <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+            <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+            <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+        </div>
+        <button class="start-btn" onclick="startGame()">Start Race</button>
+    </div>
+
+    <div id="pauseMenu" class="menu">
+        <h2>⏸ PAUSED</h2>
+        <button class="menu-btn" onclick="resumeGame()">Resume</button>
+        <button class="menu-btn" onclick="restartGame()">Restart</button>
+        <button class="menu-btn" onclick="showMainMenu()">Main Menu</button>
+    </div>
+
+    <div id="gameOverMenu" class="menu">
+        <h2>🏁 Race Finished!</h2>
+        <p id="finalTime" style="font-size: 18px; margin: 15px 0;">Time: --:--</p>
+        <p id="finalLaps" style="font-size: 18px; margin: 15px 0;">Laps: 3/3</p>
+        <button class="menu-btn" onclick="startGame()">Play Again</button>
+        <button class="menu-btn" onclick="showMainMenu()">Main Menu</button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
